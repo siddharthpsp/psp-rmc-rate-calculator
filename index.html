@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#16181c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PSP RMC — Rate Calculator</title>
+<style>
+:root{
+  --bg:#16181c;
+  --card:#20242a;
+  --card2:#272c34;
+  --line:#343a44;
+  --line2:#454d5a;
+  --txt:#eef1f5;
+  --dim:#9aa4b2;
+  --yellow:#ffcc00;
+  --yellow-d:#e0b000;
+  --green:#22c55e;
+  --green-d:#16a34a;
+  --red:#ef4444;
+  --mono:"SF Mono",ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:15px;
+  line-height:1.4;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+}
+
+/* ---------- HEADER ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(180deg,#1b1e23,#171a1f);
+  border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 14px 0;
+}
+.topbar .brandrow{display:flex;align-items:center;gap:10px}
+.logo{
+  width:40px;height:40px;flex:0 0 40px;border-radius:8px;
+  background:var(--yellow);color:#101216;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:13px;letter-spacing:.5px;font-family:var(--mono);
+}
+.brand h1{margin:0;font-size:16px;font-weight:800;letter-spacing:.4px}
+.brand p{margin:1px 0 0;font-size:10.5px;color:var(--dim);letter-spacing:1.4px;text-transform:uppercase}
+.accent{height:4px;background:var(--yellow);margin:10px -14px 0;
+  background-image:repeating-linear-gradient(45deg,#ffcc00 0 10px,#1b1e23 10px 14px);}
+
+/* ---------- CARDS ---------- */
+.wrap{padding:12px 12px 4px;max-width:620px;margin:0 auto}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:12px;margin-bottom:12px;overflow:hidden;
+}
+.card > .hd{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 12px;background:var(--card2);
+  border-bottom:1px solid var(--line);
+}
+.num{
+  width:20px;height:20px;flex:0 0 20px;border-radius:4px;
+  background:var(--yellow);color:#101216;font-family:var(--mono);
+  font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;
+}
+.hd h2{margin:0;font-size:12px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#f5f7fa}
+.bd{padding:12px}
+
+/* ---------- FIELDS ---------- */
+label.fl{display:block;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin:0 0 4px;font-weight:700}
+input,select{
+  width:100%;background:#14171b;color:var(--txt);
+  border:1px solid var(--line2);border-radius:8px;
+  padding:11px 10px;font-size:16px;font-family:inherit;
+  appearance:none;-webkit-appearance:none;
+}
+input[inputmode="decimal"],input.n{font-family:var(--mono);letter-spacing:.3px}
+input:focus,select:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 0 2px rgba(255,204,0,.16)}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%239aa4b2' stroke-width='2' fill='none'/></svg>");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.f{margin-bottom:10px}
+.f:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- MATERIAL ROWS ---------- */
+.mrow{border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:9px;background:#1c1f25}
+.mrow.opt{border-style:dashed}
+.mtop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;gap:8px}
+.mname{font-size:12.5px;font-weight:700}
+.mname small{display:block;color:var(--dim);font-size:9.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-top:1px}
+.mamt{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--yellow);white-space:nowrap}
+.mgrid{display:grid;grid-template-columns:1fr 14px 1fr;gap:6px;align-items:center}
+.x{text-align:center;color:var(--dim);font-family:var(--mono);font-size:13px;padding-top:14px}
+.mini{font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin-bottom:3px;font-weight:700}
+.subtotal{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:4px;padding:10px 11px;border-radius:9px;
+  background:#14171b;border:1px solid var(--line2);
+}
+.subtotal span{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);font-weight:800}
+.subtotal b{font-family:var(--mono);font-size:17px;color:var(--yellow)}
+
+/* ---------- DIESEL WORKING STRIP ---------- */
+.work{
+  margin-top:10px;border-left:4px solid var(--yellow);
+  background:rgba(255,204,0,.08);border-radius:0 9px 9px 0;
+  padding:10px 11px;font-family:var(--mono);font-size:12px;line-height:1.75;
+  overflow-x:auto;
+}
+.work .wt{font-family:inherit;font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--yellow);font-weight:800;margin-bottom:5px;font-family:-apple-system,sans-serif}
+.work .ln{color:#d9dee6;white-space:nowrap}
+.work .ln b{color:var(--yellow)}
+.work .fin{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,204,0,.35);color:var(--yellow);font-weight:700;white-space:nowrap}
+
+/* ---------- TOTALS ---------- */
+table.tt{width:100%;border-collapse:collapse;margin-top:4px}
+table.tt td{padding:9px 4px;border-bottom:1px solid var(--line);font-size:13px}
+table.tt td.v{text-align:right;font-family:var(--mono);font-weight:600;white-space:nowrap}
+table.tt tr.sum td{border-top:2px solid var(--line2);border-bottom:none;font-weight:800;padding-top:11px}
+table.tt tr.sum td.v{color:var(--yellow);font-size:15px}
+table.tt tr.mg td.v{color:var(--green)}
+.final{
+  margin-top:12px;border:2px solid var(--green);border-radius:12px;
+  background:rgba(34,197,94,.10);padding:13px;text-align:center;
+}
+.final .lbl{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#86efac;font-weight:800}
+.final .val{font-family:var(--mono);font-size:32px;font-weight:800;color:#4ade80;line-height:1.15;margin-top:3px}
+.final .per{font-size:10.5px;color:#86efac;letter-spacing:1.2px;text-transform:uppercase}
+.chk{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:11px;border:1px solid var(--line2);border-radius:9px;background:#1c1f25}
+.chk input{width:21px;height:21px;flex:0 0 21px;accent-color:var(--yellow);margin:0}
+.chk div{font-size:12.5px}
+.chk div small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{
+  background:#14171b;color:var(--dim);border:none;padding:11px 4px;
+  font-size:12px;font-weight:700;font-family:inherit;letter-spacing:.4px;
+}
+.seg button.on{background:var(--yellow);color:#101216}
+.seg3{grid-template-columns:1fr 1fr 1fr}
+.seg button + button{border-left:1px solid var(--line2)}
+
+.tools{display:flex;gap:8px;margin:0 0 16px}
+.tools button{
+  flex:1;background:var(--card2);color:var(--dim);border:1px solid var(--line);
+  border-radius:9px;padding:11px 4px;font-size:11.5px;font-weight:700;font-family:inherit;letter-spacing:.5px;
+}
+.tools button.warn{color:#fca5a5;border-color:#5b2b2b}
+
+/* ---------- BOTTOM BAR ---------- */
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:#1b1e23;border-top:2px solid var(--yellow);
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:10px;
+}
+.bar .bl{flex:1;min-width:0}
+.bar .bl .t{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);font-weight:800}
+.bar .bl .r{font-family:var(--mono);font-size:23px;font-weight:800;color:#4ade80;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .bl .r small{font-size:10px;color:var(--dim);font-weight:600}
+.bar button{
+  background:var(--yellow);color:#101216;border:none;border-radius:10px;
+  padding:13px 15px;font-size:13px;font-weight:800;font-family:inherit;
+  letter-spacing:.4px;flex:0 0 auto;line-height:1.2;
+}
+.bar button:active{background:var(--yellow-d)}
+
+/* ---------- MODAL ---------- */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.88);display:none;flex-direction:column}
+.modal.on{display:flex}
+.modal .mh{
+  padding:calc(11px + env(safe-area-inset-top)) 14px 11px;
+  background:#1b1e23;border-bottom:2px solid var(--yellow);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.modal .mh b{font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.modal .mh span{color:var(--dim);font-size:11px;font-family:var(--mono)}
+.mscroll{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch;text-align:center}
+.mscroll img{max-width:100%;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.6);background:#fff}
+.mfoot{
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:#1b1e23;border-top:1px solid var(--line);
+  display:grid;grid-template-columns:1fr 1fr 84px;gap:8px;
+}
+.mfoot button{border:none;border-radius:10px;padding:14px 6px;font-size:12.5px;font-weight:800;font-family:inherit;letter-spacing:.4px}
+.b-share{background:var(--green);color:#06240f}
+.b-dl{background:var(--yellow);color:#101216}
+.b-close{background:#343a44;color:var(--txt)}
+.hint{color:var(--dim);font-size:11px;margin-top:10px;line-height:1.5}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));
+  background:#0d0f12;border:1px solid var(--yellow);color:var(--txt);
+  padding:10px 15px;border-radius:22px;font-size:12.5px;z-index:200;
+  opacity:0;pointer-events:none;transition:opacity .25s;max-width:88%;text-align:center;
+}
+.toast.on{opacity:1}
+.foot{text-align:center;color:#5d6672;font-size:10.5px;letter-spacing:.6px;padding:0 12px 6px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brandrow">
+    <div class="logo">PSP</div>
+    <div class="brand">
+      <h1>PSP RMC — Rate Calculator</h1>
+      <p>Ready Mix Concrete &middot; Per CMT Costing</p>
+    </div>
+  </div>
+  <div class="accent"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- 1. CLIENT & GRADE -->
+  <div class="card">
+    <div class="hd"><div class="num">1</div><h2>Client &amp; Grade</h2></div>
+    <div class="bd">
+      <div class="f">
+        <label class="fl" for="cName">Client Name</label>
+        <input id="cName" type="text" placeholder="e.g. Shree Builders" autocomplete="off">
+      </div>
+      <div class="f">
+        <label class="fl" for="cSite">Site / Location</label>
+        <input id="cSite" type="text" placeholder="e.g. Ring Road, Plot 42" autocomplete="off">
+      </div>
+      <div class="grid2">
+        <div class="f">
+          <label class="fl" for="cDate">Date</label>
+          <input id="cDate" type="date">
+        </div>
+        <div class="f">
+          <label class="fl" for="cGrade">Concrete Grade</label>
+          <select id="cGrade">
+            <option>M10</option><option>M15</option><option>M20</option>
+            <option selected>M25</option><option>M30</option><option>M35</option><option>M40</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MATERIAL -->
+  <div class="card">
+    <div class="hd"><div class="num">2</div><h2>Material Cost per CMT</h2></div>
+    <div class="bd">
+
+      <div class="mrow">
+        <div class="mtop">
+          <div class="mname">Cement<small>Bags &times; Rs / bag</small></div>
+          <div class="mamt" id="amtCement">₹0</div>
+        </div>
+        <div class="mgrid">
+          <div><div class="mini">Bags / cmt</div><input id="qCement" class="n" type="text" inputmode="decimal" value="6.4"></div>
+          <div class="x">&times;</div>
+          <div><div class="mini">Rs / bag</div><input id="rCement" class="n" type="text" inputmode="decimal" value="350"></div>
+        </div>
+      </div>
+
+      <div class="mrow">
+        <div class="mtop">
+          <div class="mname">10 mm Aggregate<small>Ton &times; Rs / ton</small></div>
+          <div class="mamt" id="amtAg10">₹0</div>
+        </div>
+        <div class="mgrid">
+          <div><div class="mini">Ton / cmt</div><input id="qAg10" class="n" type="text" inputmode="decimal" value="0.35"></div>
+          <div class="x">&times;</div>
+          <div><div class="mini">Rs / ton</div><input id="rAg10" class="n" type="text" inputmode="decimal" value="850"></div>
+        </div>
+      </div>
+
+      <div class="mrow">
+        <div class="mtop">
+          <div class="mname">20 mm Aggregate<small>Ton &times; Rs / ton</small></div>
+          <div class="mamt" id="amtAg20">₹0</div>
+        </div>
+        <div class="mgrid">
+          <div><div class="mini">Ton / cmt</div><input id="qAg20" class="n" type="text" inputmode="decimal" value="0.75"></div>
+          <div class="x">&times;</div>
+          <div><div class="mini">Rs / ton</div><input id="rAg20" class="n" type="text" inputmode="decimal" value="850"></div>
+        </div>
+      </div>
+
+      <div class="mrow">
+        <div class="mtop">
+          <div class="mname">Sand<small>Ton &times; Rs / ton</small></div>
+          <div class="mamt" id="amtSand">₹0</div>
+        </div>
+        <div class="mgrid">
+          <div><div class="mini">Ton / cmt</div><input id="qSand" class="n" type="text" inputmode="decimal" value="0.70"></div>
+          <div class="x">&times;</div>
+          <div><div class="mini">Rs / ton</div><input id="rSand" class="n" type="text" inputmode="decimal" value="1100"></div>
+        </div>
+      </div>
+
+      <div class="mrow opt">
+        <div class="mtop">
+          <div class="mname">Admixture <span style="color:var(--dim);font-weight:600">(optional)</span><small>Kg &times; Rs / kg</small></div>
+          <div class="mamt" id="amtAdmx">₹0</div>
+        </div>
+        <div class="mgrid">
+          <div><div class="mini">Kg / cmt</div><input id="qAdmx" class="n" type="text" inputmode="decimal" value="1.8"></div>
+          <div class="x">&times;</div>
+          <div><div class="mini">Rs / kg</div><input id="rAdmx" class="n" type="text" inputmode="decimal" value="42"></div>
+        </div>
+      </div>
+
+      <div class="subtotal"><span>Material / cmt</span><b id="subMaterial">₹0</b></div>
+    </div>
+  </div>
+
+  <!-- 3. PLANT & TM -->
+  <div class="card">
+    <div class="hd"><div class="num">3</div><h2>Plant &amp; TM</h2></div>
+    <div class="bd">
+      <div class="grid2">
+        <div class="f">
+          <label class="fl" for="rMix">RMC Mixing Rs / cmt</label>
+          <input id="rMix" class="n" type="text" inputmode="decimal" value="250">
+        </div>
+        <div class="f">
+          <label class="fl" for="rTM">Transit Mixer Rs / cmt</label>
+          <input id="rTM" class="n" type="text" inputmode="decimal" value="150">
+        </div>
+      </div>
+      <div class="subtotal"><span>Mixing + TM / cmt</span><b id="subPlant">₹0</b></div>
+    </div>
+  </div>
+
+  <!-- 4. DIESEL -->
+  <div class="card">
+    <div class="hd"><div class="num">4</div><h2>Diesel as per Lead</h2></div>
+    <div class="bd">
+      <div class="grid2">
+        <div class="f">
+          <label class="fl" for="lead">Lead one-way (km)</label>
+          <input id="lead" class="n" type="text" inputmode="decimal" value="12">
+        </div>
+        <div class="f">
+          <label class="fl" for="mileage">Mileage (km / litre)</label>
+          <input id="mileage" class="n" type="text" inputmode="decimal" value="2">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="f">
+          <label class="fl" for="diesel">Diesel Rs / litre</label>
+          <input id="diesel" class="n" type="text" inputmode="decimal" value="92">
+        </div>
+        <div class="f">
+          <label class="fl" for="cmtTrip">CMT per trip</label>
+          <select id="cmtTrip">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option selected>6</option><option>7</option><option>8</option>
+          </select>
+        </div>
+      </div>
+      <div class="f">
+        <label class="fl">Trip Type</label>
+        <div class="seg" id="segTrip">
+          <button type="button" data-trip="2" class="on">Round trip (&times;2)</button>
+          <button type="button" data-trip="1">One-way</button>
+        </div>
+      </div>
+      <div class="work">
+        <div class="wt">Working</div>
+        <div class="ln" id="w1"></div>
+        <div class="ln" id="w2"></div>
+        <div class="ln" id="w3"></div>
+        <div class="fin" id="w4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. MARGIN & TOTAL -->
+  <div class="card">
+    <div class="hd"><div class="num">5</div><h2>Margin &amp; Total</h2></div>
+    <div class="bd">
+      <div class="grid2">
+        <div class="f">
+          <label class="fl" for="margin">Margin %</label>
+          <input id="margin" class="n" type="text" inputmode="decimal" value="12">
+        </div>
+        <div class="f">
+          <label class="fl" for="extra">Extra Rs / cmt</label>
+          <input id="extra" class="n" type="text" inputmode="decimal" value="0">
+        </div>
+      </div>
+      <div class="f">
+        <label class="fl">Round up to nearest</label>
+        <div class="seg seg3" id="segRound">
+          <button type="button" data-round="1">Rs 1</button>
+          <button type="button" data-round="10" class="on">Rs 10</button>
+          <button type="button" data-round="50">Rs 50</button>
+        </div>
+      </div>
+
+      <table class="tt">
+        <tr><td>Material</td><td class="v" id="tMaterial">₹0</td></tr>
+        <tr><td>Mixing + Transit Mixer</td><td class="v" id="tPlant">₹0</td></tr>
+        <tr><td>Diesel (lead based)</td><td class="v" id="tDiesel">₹0</td></tr>
+        <tr class="sum"><td>Cost / CMT</td><td class="v" id="tCost">₹0</td></tr>
+        <tr class="mg"><td>Margin <span id="mgPct" style="color:var(--dim)">(12%)</span></td><td class="v" id="tMargin">₹0</td></tr>
+        <tr class="mg"><td>Extra</td><td class="v" id="tExtra">₹0</td></tr>
+        <tr><td>Round-off</td><td class="v" id="tRound">₹0</td></tr>
+      </table>
+
+      <div class="final">
+        <div class="lbl">Final Client Rate</div>
+        <div class="val" id="tFinal">₹0</div>
+        <div class="per">per CMT &middot; GST extra</div>
+      </div>
+
+      <div class="chk">
+        <input id="showBreak" type="checkbox">
+        <div>Show cost breakup on quotation
+          <small>Unticked = client sees final rate only, internal costs stay hidden.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tools">
+    <button type="button" id="btnSave">Save Rates</button>
+    <button type="button" id="btnReset" class="warn">Reset Defaults</button>
+  </div>
+
+  <div class="foot">PSP RMC &middot; Works fully offline &middot; Rates saved on this phone only</div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bar">
+  <div class="bl">
+    <div class="t">Final Rate / CMT</div>
+    <div class="r" id="barRate">₹0 <small>+GST</small></div>
+  </div>
+  <button type="button" id="btnQuote">Quotation Image</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="mh"><b>Quotation Preview</b><span id="mfName"></span></div>
+  <div class="mscroll">
+    <img id="mImg" alt="Quotation preview">
+    <div class="hint" id="mHint">Tap <b>Share</b> to send on WhatsApp, or <b>Download</b> to save the JPG to your gallery.</div>
+  </div>
+  <div class="mfoot">
+    <button type="button" class="b-share" id="btnShare">Share / WhatsApp</button>
+    <button type="button" class="b-dl" id="btnDownload">Download</button>
+    <button type="button" class="b-close" id="btnClose">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= HELPERS ================= */
+var $ = function(id){ return document.getElementById(id); };
+var nf0 = new Intl.NumberFormat('en-IN',{maximumFractionDigits:0});
+var nf2 = new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function num(v){
+  if(v===null||v===undefined) return 0;
+  var s = String(v).replace(/[^0-9.\-]/g,'');
+  var n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+function rs(v){ return '\u20B9' + nf2.format(v||0); }
+function rs0(v){ return '\u20B9' + nf0.format(Math.round(v||0)); }
+function nn(v,d){ return (d===undefined?2:d) === 0 ? nf0.format(v) : nf2.format(v); }
+
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+}
+
+/* ================= STORAGE ================= */
+var LS_KEY = 'psp_rmc_rates_v1';
+function lsGet(){
+  try{
+    var raw = window.localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+function lsSet(obj){
+  try{ window.localStorage.setItem(LS_KEY, JSON.stringify(obj)); return true; }
+  catch(e){ return false; }
+}
+function lsDel(){
+  try{ window.localStorage.removeItem(LS_KEY); }catch(e){}
+}
+
+/* Fields persisted (rate inputs + settings). Client name/site/date are NOT persisted. */
+var RATE_IDS = ['qCement','rCement','qAg10','rAg10','qAg20','rAg20','qSand','rSand',
+                'qAdmx','rAdmx','rMix','rTM','lead','mileage','diesel','cmtTrip',
+                'margin','extra','cGrade'];
+var DEFAULTS = {};
+RATE_IDS.forEach(function(id){ DEFAULTS[id] = $(id).value; });
+var DEF_TRIP = 2, DEF_ROUND = 10;
+
+var state = { trip:DEF_TRIP, round:DEF_ROUND, breakup:false };
+
+function saveAll(silent){
+  var o = { _trip:state.trip, _round:state.round, _breakup:state.breakup };
+  RATE_IDS.forEach(function(id){ o[id] = $(id).value; });
+  var ok = lsSet(o);
+  if(!silent) toast(ok ? 'Rates saved on this phone' : 'Storage unavailable — not saved');
+}
+function loadAll(){
+  var o = lsGet();
+  if(!o) return;
+  RATE_IDS.forEach(function(id){
+    if(o[id] !== undefined && o[id] !== null) $(id).value = o[id];
+  });
+  if(o._trip) state.trip = num(o._trip)===1 ? 1 : 2;
+  if(o._round) state.round = num(o._round) || 10;
+  state.breakup = !!o._breakup;
+  $('showBreak').checked = state.breakup;
+  syncSeg();
+}
+function syncSeg(){
+  Array.prototype.forEach.call($('segTrip').children, function(b){
+    b.classList.toggle('on', num(b.getAttribute('data-trip')) === state.trip);
+  });
+  Array.prototype.forEach.call($('segRound').children, function(b){
+    b.classList.toggle('on', num(b.getAttribute('data-round')) === state.round);
+  });
+}
+
+/* ================= CALC ================= */
+var C = {};  /* last computed values, used by canvas */
+
+function calc(){
+  /* --- materials --- */
+  var mats = [
+    {key:'Cement',    id:'Cement', q:num($('qCement').value), r:num($('rCement').value), qu:'bag', unit:'bags'},
+    {key:'10mm Aggregate', id:'Ag10', q:num($('qAg10').value), r:num($('rAg10').value), qu:'ton', unit:'ton'},
+    {key:'20mm Aggregate', id:'Ag20', q:num($('qAg20').value), r:num($('rAg20').value), qu:'ton', unit:'ton'},
+    {key:'Sand',      id:'Sand', q:num($('qSand').value), r:num($('rSand').value), qu:'ton', unit:'ton'},
+    {key:'Admixture', id:'Admx', q:num($('qAdmx').value), r:num($('rAdmx').value), qu:'kg',  unit:'kg'}
+  ];
+  var material = 0;
+  mats.forEach(function(m){
+    m.amt = m.q * m.r;
+    material += m.amt;
+    $('amt'+m.id).textContent = rs0(m.amt);
+  });
+  $('subMaterial').textContent = rs(material);
+
+  /* --- plant --- */
+  var mix = num($('rMix').value), tm = num($('rTM').value);
+  var plant = mix + tm;
+  $('subPlant').textContent = rs(plant);
+
+  /* --- diesel --- */
+  var lead = num($('lead').value);
+  var mil  = num($('mileage').value);
+  var dr   = num($('diesel').value);
+  var cpt  = num($('cmtTrip').value) || 1;
+  var mult = state.trip;
+  var km    = lead * mult;
+  var litre = mil > 0 ? km / mil : 0;
+  var trip  = litre * dr;
+  var diesel = cpt > 0 ? trip / cpt : 0;
+
+  $('w1').innerHTML = 'Lead <b>' + nn(lead) + '</b> km ' + (mult===2 ? '&times; 2 (round trip)' : '&times; 1 (one-way)') +
+                      ' = <b>' + nn(km) + '</b> km';
+  $('w2').innerHTML = nn(km) + ' km &divide; <b>' + nn(mil) + '</b> km/L = <b>' + nn(litre) + '</b> litre';
+  $('w3').innerHTML = nn(litre) + ' L &times; ' + rs(dr) + '/L = <b>' + rs(trip) + '</b> per trip';
+  $('w4').innerHTML = rs(trip) + ' &divide; ' + nn(cpt,0) + ' cmt/trip = ' + rs(diesel) + ' diesel per CMT';
+
+  /* --- totals --- */
+  var cost = material + plant + diesel;
+  var mp = num($('margin').value);
+  var marginAmt = cost * mp / 100;
+  var extra = num($('extra').value);
+  var raw = cost + marginAmt + extra;
+  var step = state.round || 1;
+  var final = step > 1 ? Math.ceil(raw / step) * step : Math.ceil(raw);
+  var roundOff = final - raw;
+
+  $('tMaterial').textContent = rs(material);
+  $('tPlant').textContent = rs(plant);
+  $('tDiesel').textContent = rs(diesel);
+  $('tCost').textContent = rs(cost);
+  $('mgPct').textContent = '(' + nn(mp) + '%)';
+  $('tMargin').textContent = rs(marginAmt);
+  $('tExtra').textContent = rs(extra);
+  $('tRound').textContent = rs(roundOff);
+  $('tFinal').textContent = rs0(final);
+  $('barRate').innerHTML = rs0(final) + ' <small>+GST</small>';
+
+  C = {
+    mats:mats, material:material, mix:mix, tm:tm, plant:plant,
+    lead:lead, mileage:mil, dieselRate:dr, cmtTrip:cpt, mult:mult,
+    km:km, litre:litre, tripCost:trip, diesel:diesel,
+    cost:cost, marginPct:mp, marginAmt:marginAmt, extra:extra,
+    roundStep:step, roundOff:roundOff, final:final,
+    client:$('cName').value.trim(), site:$('cSite').value.trim(),
+    date:$('cDate').value, grade:$('cGrade').value,
+    breakup:$('showBreak').checked,
+    quoteNo:quoteNo()
+  };
+}
+
+/* ================= EVENTS ================= */
+var saveTimer = null;
+function onInput(){
+  calc();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){ saveAll(true); }, 400);
+}
+document.addEventListener('input', onInput, true);
+document.addEventListener('change', onInput, true);
+
+$('segTrip').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  state.trip = num(b.getAttribute('data-trip')); syncSeg(); onInput();
+});
+$('segRound').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  state.round = num(b.getAttribute('data-round')); syncSeg(); onInput();
+});
+$('showBreak').addEventListener('change', function(){ state.breakup = this.checked; onInput(); });
+$('btnSave').addEventListener('click', function(){ saveAll(false); });
+$('btnReset').addEventListener('click', function(){
+  RATE_IDS.forEach(function(id){ $(id).value = DEFAULTS[id]; });
+  state.trip = DEF_TRIP; state.round = DEF_ROUND;
+  state.breakup = false; $('showBreak').checked = false;
+  syncSeg(); lsDel(); calc();
+  toast('Reset to default rates');
+});
+
+/* ---- select-all on focus for numeric fields (fast editing on site) ---- */
+Array.prototype.forEach.call(document.querySelectorAll('input.n'), function(el){
+  el.addEventListener('focus', function(){ var i=this; setTimeout(function(){ try{ i.select(); }catch(e){} },10); });
+});
+
+/* ---- init date ---- */
+(function(){
+  var d = new Date();
+  var p = function(n){ return (n<10?'0':'') + n; };
+  $('cDate').value = d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+})();
+
+loadAll();
+calc();
+
+/* ================= QUOTATION CANVAS ================= */
+function fmtDate(iso){
+  if(!iso) return '';
+  var p = iso.split('-');
+  if(p.length !== 3) return iso;
+  var m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return p[2] + ' ' + (m[parseInt(p[1],10)-1] || p[1]) + ' ' + p[0];
+}
+function safeName(s){
+  s = (s||'Client').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+  return s || 'Client';
+}
+function quoteNo(){
+  var d = new Date();
+  var p = function(n){ return (n<10?'0':'') + n; };
+  return 'PSP/' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '/' +
+         p(d.getHours()) + p(d.getMinutes());
+}
+
+var MONO = '"DejaVu Sans Mono", Menlo, Consolas, monospace';
+var SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+
+function drawQuote(){
+  var W = 1080;
+  var S = 2;                    /* logical scale for crispness */
+  var M = 56;                   /* margin */
+  var d = C;
+
+  /* ---- height: measured exactly by a dry run, then drawn for real ---- */
+  var H = paint(null, W, M, d);          /* pass 1: measure only */
+  var cv = document.createElement('canvas');
+  cv.width = W * S; cv.height = H * S;
+  var g = cv.getContext('2d');
+  g.scale(S,S);
+  paint(g, W, M, d, H);                  /* pass 2: real draw */
+  return cv;
+}
+
+/* paint() runs twice: with g=null it only measures and returns total height,
+   with a context it draws the quotation. Keeps layout and height in perfect sync. */
+function paint(g, W, M, d, H){
+  var DRAW = !!g;
+  if(!DRAW){
+    /* dummy context so measureText / font metrics still work while measuring */
+    var mc = document.createElement('canvas');
+    g = mc.getContext('2d');
+  }
+  var noop = function(){};
+  var fill = DRAW ? function(){ g.fillText.apply(g, arguments); } : noop;
+  var box  = DRAW ? function(){ g.fillRect.apply(g, arguments); } : noop;
+
+  var YEL = '#ffcc00', DARK = '#1b1f26', TXT = '#1a1d22', DIM = '#6b7380', LINE = '#d7dbe0';
+
+  /* background */
+  g.fillStyle = '#ffffff'; box(0,0,W,H);
+
+  /* ---------- HEADER BAND ---------- */
+  g.fillStyle = DARK; box(0,0,W,190);
+  /* yellow accent strip (hazard stripes) */
+  if(DRAW){
+    g.save();
+    g.beginPath(); g.rect(0,190,W,14); g.clip();
+    g.fillStyle = YEL; g.fillRect(0,190,W,14);
+    g.strokeStyle = DARK; g.lineWidth = 6;
+    for(var sx=-20; sx<W+40; sx+=26){
+      g.beginPath(); g.moveTo(sx,208); g.lineTo(sx+20,188); g.stroke();
+    }
+    g.restore();
+  }
+
+  /* logo box */
+  g.fillStyle = YEL; box(M,52,86,86);
+  g.fillStyle = '#101216'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '800 30px ' + MONO;
+  fill('PSP', M+43, 96);
+
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#ffffff'; g.font = '800 46px ' + SANS;
+  fill('PSP RMC', M+112, 88);
+  g.fillStyle = YEL; g.font = '700 17px ' + SANS;
+  fill('READY MIX CONCRETE  ·  PLANT & SUPPLY', M+114, 116);
+  g.fillStyle = '#9aa4b2'; g.font = '400 15px ' + SANS;
+  fill('Design mix concrete · Transit mixer delivery · Pumping', M+114, 140);
+
+  /* right side: quotation label + date */
+  g.textAlign = 'right';
+  g.fillStyle = '#ffffff'; g.font = '800 22px ' + SANS;
+  fill('QUOTATION', W-M, 66);
+  g.fillStyle = '#9aa4b2'; g.font = '400 15px ' + MONO;
+  fill(d.quoteNo, W-M, 92);
+  g.fillStyle = YEL; g.font = '700 17px ' + SANS;
+  fill('Date: ' + (fmtDate(d.date) || '-'), W-M, 122);
+  g.textAlign = 'left';
+
+  var y = 250;
+
+  /* ---------- META GRID ---------- */
+  function metaBox(x,w,label,value,big){
+    g.fillStyle = '#f4f6f8'; box(x,y,w,76);
+    g.fillStyle = YEL; box(x,y,5,76);
+    g.fillStyle = DIM; g.font = '700 12px ' + SANS;
+    fill(label.toUpperCase(), x+18, y+27);
+    g.fillStyle = TXT; g.font = (big ? '800 26px ' : '700 20px ') + (big ? MONO : SANS);
+    var txt = value || '-';
+    var maxw = w-32;
+    while(g.measureText(txt).width > maxw && txt.length > 4){ txt = txt.slice(0,-2); }
+    if(txt !== (value||'-')) txt += '…';
+    fill(txt, x+18, y+58);
+  }
+  var gw = (W - M*2 - 16) / 2;
+  metaBox(M, gw, 'Client Name', d.client || '—');
+  metaBox(M+gw+16, gw, 'Site / Location', d.site || '—');
+  y += 92;
+  metaBox(M, gw, 'Concrete Grade', d.grade, true);
+  metaBox(M+gw+16, gw, 'Lead Distance', nn(d.lead) + ' km one-way' + (d.mult===2 ? ' (round trip)' : ' (one-way)'));
+  y += 110;
+
+  /* ---------- OPTIONAL BREAKUP ---------- */
+  if(d.breakup){
+    g.fillStyle = TXT; g.font = '800 20px ' + SANS;
+    fill('COST BREAK-UP  (PER CMT)', M, y);
+    g.fillStyle = YEL; box(M, y+10, 190, 5);
+    y += 42;
+
+    var tw = W - M*2;
+    var cQty = M + tw*0.46, cRate = M + tw*0.68, cAmt = M + tw - 8;
+
+    /* head */
+    g.fillStyle = DARK; box(M, y, tw, 46);
+    g.fillStyle = '#ffffff'; g.font = '700 15px ' + SANS;
+    g.textBaseline = 'middle';
+    fill('PARTICULARS', M+16, y+24);
+    g.textAlign = 'right';
+    fill('QTY', cQty, y+24);
+    fill('RATE', cRate, y+24);
+    fill('AMOUNT', cAmt, y+24);
+    g.textAlign = 'left';
+    y += 46;
+
+    var alt = false;
+    function row(name, qty, rate, amt, bold){
+      g.fillStyle = alt ? '#f7f8fa' : '#ffffff';
+      box(M, y, tw, 52);
+      if(DRAW){
+        g.strokeStyle = LINE; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(M, y+52); g.lineTo(M+tw, y+52); g.stroke();
+      }
+      g.fillStyle = TXT;
+      g.font = (bold ? '800 17px ' : '400 17px ') + SANS;
+      fill(name, M+16, y+27);
+      g.font = (bold ? '800 17px ' : '400 17px ') + MONO;
+      g.textAlign = 'right';
+      if(qty !== null) fill(qty, cQty, y+27);
+      if(rate !== null) fill(rate, cRate, y+27);
+      fill(amt, cAmt, y+27);
+      g.textAlign = 'left';
+      y += 52; alt = !alt;
+    }
+
+    d.mats.forEach(function(m){
+      if(m.amt <= 0) return;
+      row(m.key, nn(m.q) + ' ' + m.unit, rs0(m.r), rs0(m.amt), false);
+    });
+    row('RMC Mixing Charges', null, null, rs0(d.mix), false);
+    row('Transit Mixer Charges', null, null, rs0(d.tm), false);
+    row('Diesel as per lead (' + nn(d.lead) + ' km, ' + nn(d.cmtTrip,0) + ' cmt/trip)', null, null, rs0(d.diesel), false);
+    row('Cost per CMT', null, null, rs0(d.cost), true);
+    row('Margin & Handling (' + nn(d.marginPct) + '%' + (d.extra>0 ? ' + extra' : '') + ')',
+        null, null, rs0(d.marginAmt + d.extra + d.roundOff), true);
+
+    g.textBaseline = 'alphabetic';
+    y += 24;
+  }
+
+  /* ---------- FINAL RATE BOX ---------- */
+  var bh = 148;
+  g.fillStyle = '#fffdf2'; box(M, y, W-M*2, bh);
+  if(DRAW){
+    g.strokeStyle = DARK; g.lineWidth = 4;
+    g.strokeRect(M+2, y+2, W-M*2-4, bh-4);
+  }
+  g.fillStyle = YEL; box(M+2, y+2, 14, bh-4);
+
+  g.textBaseline = 'middle';
+  g.fillStyle = DIM; g.font = '800 15px ' + SANS;
+  fill('FINAL RATE OFFERED', M+44, y+40);
+  g.fillStyle = TXT; g.font = '700 19px ' + SANS;
+  fill(d.grade + ' Ready Mix Concrete', M+44, y+72);
+  g.fillStyle = DIM; g.font = '400 15px ' + SANS;
+  fill('Delivered at site by transit mixer · GST extra', M+44, y+102);
+
+  g.textAlign = 'right';
+  g.fillStyle = '#0f7a34'; g.font = '800 62px ' + MONO;
+  fill(rs0(d.final), W-M-34, y+66);
+  g.fillStyle = DIM; g.font = '700 17px ' + SANS;
+  fill('PER CUBIC METRE (CMT)', W-M-34, y+106);
+  g.textAlign = 'left';
+  g.textBaseline = 'alphabetic';
+  y += bh + 40;
+
+  /* ---------- TERMS ---------- */
+  g.fillStyle = TXT; g.font = '800 19px ' + SANS;
+  fill('TERMS & CONDITIONS', M, y);
+  g.fillStyle = YEL; box(M, y+10, 160, 5);
+  y += 34;
+
+  var terms = [
+    'GST extra as applicable on the above rate.',
+    'Concrete pumping / boom placer charges extra, if required at site.',
+    'This quotation is valid for 7 days from the date mentioned above.',
+    'Rate is based on lead of ' + nn(d.lead) + ' km one-way; revised lead will revise the rate.',
+    'Client to provide proper approach road, water and unloading arrangement at site.',
+    'Waiting charges applicable beyond 30 minutes per transit mixer at site.'
+  ];
+  g.font = '400 16px ' + SANS;
+  terms.forEach(function(t){
+    if(DRAW){
+      g.fillStyle = YEL; g.beginPath(); g.arc(M+6, y+6, 4.5, 0, Math.PI*2); g.fill();
+    }
+    g.fillStyle = '#3d434c';
+    fill(t, M+22, y+11);
+    y += 30;
+  });
+  y += 46;
+
+  /* ---------- SIGNATURES ---------- */
+  var sw = (W - M*2 - 90) / 2;
+  if(DRAW){
+    g.strokeStyle = '#8b929c'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(M, y); g.lineTo(M+sw, y); g.stroke();
+    g.beginPath(); g.moveTo(W-M-sw, y); g.lineTo(W-M, y); g.stroke();
+  }
+  g.fillStyle = TXT; g.font = '700 16px ' + SANS;
+  fill('Client Signature', M, y+28);
+  g.textAlign = 'right';
+  fill('For PSP RMC', W-M, y+28);
+  g.textAlign = 'left';
+  g.fillStyle = DIM; g.font = '400 13px ' + SANS;
+  fill(d.client || 'Client', M, y+50);
+  g.textAlign = 'right';
+  fill('Authorised Signatory', W-M, y+50);
+  g.textAlign = 'left';
+  y += 84;
+
+  /* measure pass: total height = content + footer band */
+  if(!DRAW) return Math.round(y + 56);
+
+  /* ---------- FOOTER ---------- */
+  g.fillStyle = DARK; g.fillRect(0, H-56, W, 56);
+  g.fillStyle = YEL; g.fillRect(0, H-56, W, 5);
+  g.fillStyle = '#9aa4b2'; g.font = '400 14px ' + SANS;
+  g.textBaseline = 'middle';
+  g.fillText('PSP RMC  ·  Ready Mix Concrete', M, H-26);
+  g.textAlign = 'right';
+  g.fillText('Computer generated quotation', W-M, H-26);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+
+  return H;
+}
+
+/* ================= MODAL / SHARE / DOWNLOAD ================= */
+var lastBlob = null, lastURL = null, lastFile = null;
+
+function dataURLtoBlob(u){
+  var parts = u.split(','), mime = /:(.*?);/.exec(parts[0])[1];
+  var bin = atob(parts[1]), len = bin.length, arr = new Uint8Array(len);
+  for(var i=0;i<len;i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type:mime});
+}
+
+$('btnQuote').addEventListener('click', function(){
+  calc();
+  var cv;
+  try{ cv = drawQuote(); }
+  catch(e){ toast('Could not draw quotation'); return; }
+
+  var url;
+  try{ url = cv.toDataURL('image/jpeg', 0.92); }
+  catch(e){ toast('Image export blocked'); return; }
+
+  if(lastURL){ try{ URL.revokeObjectURL(lastURL); }catch(e){} lastURL = null; }
+  lastBlob = dataURLtoBlob(url);
+
+  var fname = 'PSPRMC_' + safeName(C.client) + '_' + safeName(C.grade) + '.jpg';
+  lastFile = null;
+  try{ lastFile = new File([lastBlob], fname, {type:'image/jpeg'}); }catch(e){}
+
+  $('mImg').src = url;
+  $('mfName').textContent = fname;
+  $('modal').classList.add('on');
+  document.body.style.overflow = 'hidden';
+});
+
+function closeModal(){
+  $('modal').classList.remove('on');
+  document.body.style.overflow = '';
+}
+$('btnClose').addEventListener('click', closeModal);
+
+$('btnShare').addEventListener('click', function(){
+  var fname = $('mfName').textContent;
+  var txt = 'PSP RMC — Quotation\n' + (C.grade || '') + ' concrete: ' + rs0(C.final) +
+            ' per CMT (GST extra)' + (C.client ? '\nClient: ' + C.client : '');
+  if(lastFile && navigator.canShare && navigator.canShare({files:[lastFile]}) && navigator.share){
+    navigator.share({ files:[lastFile], title:'PSP RMC Quotation', text:txt })
+      .catch(function(){});
+  }else if(navigator.share){
+    navigator.share({ title:'PSP RMC Quotation', text:txt }).catch(function(){});
+    toast('File share not supported — use Download');
+  }else{
+    toast('Sharing not supported here — use Download');
+  }
+});
+
+$('btnDownload').addEventListener('click', function(){
+  var fname = $('mfName').textContent;
+  if(!lastBlob){ toast('Nothing to download'); return; }
+  try{
+    lastURL = URL.createObjectURL(lastBlob);
+    var a = document.createElement('a');
+    a.href = lastURL; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Saved: ' + fname);
+  }catch(e){
+    toast('Long-press the image above to save it');
+  }
+});
+
+/* Save on leaving the page too */
+window.addEventListener('pagehide', function(){ saveAll(true); });
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'hidden') saveAll(true);
+});
+
+})();
+</script>
+</body>
+</html>
