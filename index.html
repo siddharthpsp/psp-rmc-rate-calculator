@@ -135,7 +135,17 @@ table.tt tr.mg td.v{color:var(--green)}
 .final .per{font-size:10.5px;color:#86efac;letter-spacing:1.2px;text-transform:uppercase}
 .chk{display:flex;align-items:flex-start;gap:12px;margin-top:12px;padding:14px;border:1px solid var(--line2);border-radius:9px;background:#1c1f25;cursor:pointer;user-select:none;transition:background 0.2s}
 .chk:active{background:#252a33}
-.chk input{width:24px;height:24px;flex:0 0 24px;accent-color:var(--yellow);margin:0;cursor:pointer}
+.chk input{
+  appearance:none;-webkit-appearance:none;
+  width:24px;height:24px;flex:0 0 24px;
+  border:2px solid var(--yellow);border-radius:4px;
+  background:rgba(255,204,0,0.05);margin:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.chk input:checked{background:var(--yellow)}
+.chk input:checked::after{
+  content:'\2713';color:#000;font-size:18px;font-weight:900;
+}
 .chk div{font-size:13px;line-height:1.4}
 .chk div small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
