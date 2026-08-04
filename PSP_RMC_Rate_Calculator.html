@@ -133,9 +133,10 @@ table.tt tr.mg td.v{color:var(--green)}
 .final .lbl{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#86efac;font-weight:800}
 .final .val{font-family:var(--mono);font-size:32px;font-weight:800;color:#4ade80;line-height:1.15;margin-top:3px}
 .final .per{font-size:10.5px;color:#86efac;letter-spacing:1.2px;text-transform:uppercase}
-.chk{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:11px;border:1px solid var(--line2);border-radius:9px;background:#1c1f25}
-.chk input{width:21px;height:21px;flex:0 0 21px;accent-color:var(--yellow);margin:0}
-.chk div{font-size:12.5px}
+.chk{display:flex;align-items:flex-start;gap:12px;margin-top:12px;padding:14px;border:1px solid var(--line2);border-radius:9px;background:#1c1f25;cursor:pointer;user-select:none;transition:background 0.2s}
+.chk:active{background:#252a33}
+.chk input{width:24px;height:24px;flex:0 0 24px;accent-color:var(--yellow);margin:0;cursor:pointer}
+.chk div{font-size:13px;line-height:1.4}
 .chk div small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
 .seg button{
@@ -416,12 +417,12 @@ table.tt tr.mg td.v{color:var(--green)}
         <div class="per">per CMT &middot; GST extra</div>
       </div>
 
-      <div class="chk">
+      <label class="chk" for="showBreak">
         <input id="showBreak" type="checkbox">
         <div>Show cost breakup on quotation
           <small>Unticked = client sees final rate only, internal costs stay hidden.</small>
         </div>
-      </div>
+      </label>
     </div>
   </div>
 
