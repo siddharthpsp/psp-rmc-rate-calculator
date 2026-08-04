@@ -144,7 +144,11 @@ table.tt tr.mg td.v{color:var(--green)}
 }
 .chk input:checked{background:var(--yellow)}
 .chk input:checked::after{
-  content:'\2713';color:#000;font-size:18px;font-weight:900;
+  content:'';
+  width:6px;height:12px;
+  border:solid #000;border-width:0 3px 3px 0;
+  transform:rotate(45deg);
+  margin-bottom:2px;
 }
 .chk div{font-size:13px;line-height:1.4}
 .chk div small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
