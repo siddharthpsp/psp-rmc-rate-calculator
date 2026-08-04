@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#16181c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>PSP RMC — Rate Calculator</title>
+<title>RMC — Rate Calculator</title>
 <style>
 :root{
   --bg:#16181c;
@@ -222,9 +222,9 @@ table.tt tr.mg td.v{color:var(--green)}
 
 <div class="topbar">
   <div class="brandrow">
-    <div class="logo">PSP</div>
+    <div class="logo">RMC</div>
     <div class="brand">
-      <h1>PSP RMC — Rate Calculator</h1>
+      <h1>RMC — Rate Calculator</h1>
       <p>Ready Mix Concrete &middot; Per CMT Costing</p>
     </div>
   </div>
@@ -445,7 +445,7 @@ table.tt tr.mg td.v{color:var(--green)}
     <button type="button" id="btnReset" class="warn">Reset Defaults</button>
   </div>
 
-  <div class="foot">PSP RMC &middot; Works fully offline &middot; Rates saved on this phone only</div>
+  <div class="foot">RMC &middot; Works fully offline &middot; Rates saved on this phone only</div>
 </div>
 
 <!-- BOTTOM BAR -->
@@ -746,11 +746,11 @@ function paint(g, W, M, d, H){
   g.fillStyle = YEL; box(M,52,86,86);
   g.fillStyle = '#101216'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = '800 30px ' + MONO;
-  fill('PSP', M+43, 96);
+  fill('RMC', M+43, 96);
 
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   g.fillStyle = '#ffffff'; g.font = '800 46px ' + SANS;
-  fill('PSP RMC', M+112, 88);
+  fill('RMC', M+112, 88);
   g.fillStyle = YEL; g.font = '700 17px ' + SANS;
   fill('READY MIX CONCRETE  ·  PLANT & SUPPLY', M+114, 116);
   g.fillStyle = '#9aa4b2'; g.font = '400 15px ' + SANS;
@@ -907,7 +907,7 @@ function paint(g, W, M, d, H){
   g.fillStyle = TXT; g.font = '700 16px ' + SANS;
   fill('Client Signature', M, y+28);
   g.textAlign = 'right';
-  fill('For PSP RMC', W-M, y+28);
+  fill('For RMC', W-M, y+28);
   g.textAlign = 'left';
   g.fillStyle = DIM; g.font = '400 13px ' + SANS;
   fill(d.client || 'Client', M, y+50);
@@ -924,7 +924,7 @@ function paint(g, W, M, d, H){
   g.fillStyle = YEL; g.fillRect(0, H-56, W, 5);
   g.fillStyle = '#9aa4b2'; g.font = '400 14px ' + SANS;
   g.textBaseline = 'middle';
-  g.fillText('PSP RMC  ·  Ready Mix Concrete', M, H-26);
+  g.fillText('RMC  ·  Ready Mix Concrete', M, H-26);
   g.textAlign = 'right';
   g.fillText('Computer generated quotation', W-M, H-26);
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -955,7 +955,7 @@ $('btnQuote').addEventListener('click', function(){
   if(lastURL){ try{ URL.revokeObjectURL(lastURL); }catch(e){} lastURL = null; }
   lastBlob = dataURLtoBlob(url);
 
-  var fname = 'PSPRMC_' + safeName(C.client) + '_' + safeName(C.grade) + '.jpg';
+  var fname = 'RMC_' + safeName(C.client) + '_' + safeName(C.grade) + '.jpg';
   lastFile = null;
   try{ lastFile = new File([lastBlob], fname, {type:'image/jpeg'}); }catch(e){}
 
